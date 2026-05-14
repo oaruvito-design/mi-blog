@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oscar Aruvito Tallacagua · Blog Profesional</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Syne:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══════════════════════════════════════════
+       VARIABLES & RESET
+    ═══════════════════════════════════════════ */
+    :root {
+      --bg:       #07070d;
+      --bg2:      #0e0e18;
+      --surface:  #13131e;
+      --border:   #1f1f32;
+      --gold:     #d4a843;
+      --gold2:    #f0c96e;
+      --violet:   #6c5ce7;
+      --text:     #eaeaf5;
+      --muted:    #6b6b8a;
+      --nav-h:    68px;
+      --r:        14px;
+      --ff-head:  'Playfair Display', serif;
+      --ff-body:  'Syne', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--ff-body);
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CURSOR PERSONALIZADO ── */
+    .cursor {
+      width: 10px; height: 10px;
+      background: var(--gold);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform .15s, width .2s, height .2s;
+      transform: translate(-50%,-50%);
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(212,168,67,.4);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform .35s ease, width .3s, height .3s;
+      transform: translate(-50%,-50%);
+    }
+    body:hover .cursor { opacity: 1; }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 6%;
+      background: rgba(7,7,13,.88);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      z-index: 900;
+      transition: box-shadow .3s;
+    }
+    nav.up { box-shadow: 0 8px 40px rgba(0,0,0,.6); }
+    .logo {
+      font-family: var(--ff-head);
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: var(--text);
+    }
+    .logo em { color: var(--gold); font-style: normal; }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      position: relative;
+      transition: color .25s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -5px; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width .3s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+    .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+    .burger { display: none; background: none; border: none; color: var(--text); font-size: 1.4rem; cursor: pointer; }
+
+    /* ── PÁGINAS ── */
+    .page { display: none; animation: fadeUp .55s ease both; }
+    .page.active { display: block; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      padding: calc(var(--nav-h) + 6rem) 6% 6rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 55% 55% at 80% 40%, rgba(108,92,231,.13) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 35% at 15% 75%, rgba(212,168,67,.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: .7rem;
+      font-size: .75rem; font-weight: 600; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 1.6rem;
+    }
+    .hero-eyebrow::before {
+      content: ''; width: 28px; height: 1px; background: var(--gold);
+    }
+    .hero h1 {
+      font-family: var(--ff-head);
+      font-size: clamp(3.2rem, 7vw, 6.5rem);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -3px;
+      margin-bottom: 1.8rem;
+    }
+    .hero h1 .name {
+      display: block;
+      background: linear-gradient(135deg, var(--gold), var(--gold2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-desc {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 440px;
+      margin-bottom: 2.8rem;
+      line-height: 1.8;
+    }
+    .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    /* Visual orb */
+    .hero-visual {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 400px;
+    }
+    .orb {
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(212,168,67,.3), rgba(108,92,231,.15), transparent 70%);
+      border: 1px solid rgba(212,168,67,.2);
+      position: relative;
+      animation: pulse 4s ease-in-out infinite;
+    }
+    .orb::before, .orb::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(212,168,67,.1);
+      animation: spin linear infinite;
+    }
+    .orb::before { inset: -30px; animation-duration: 18s; }
+    .orb::after  { inset: -65px; animation-duration: 28s; animation-direction: reverse; border-color: rgba(108,92,231,.12); }
+    .orb-text {
+      position: absolute;
+      font-family: var(--ff-head);
+      font-size: 1.1rem;
+      font-style: italic;
+      color: var(--gold);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* Stats */
+    .hero-stats {
+      display: flex; gap: 3rem; margin-top: 3rem;
+    }
+    .stat-num {
+      font-family: var(--ff-head);
+      font-size: 2.2rem; font-weight: 900;
+      color: var(--gold); letter-spacing: -1px;
+    }
+    .stat-lbl { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+
+    /* ── BOTONES ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: .6rem;
+      padding: .85rem 2rem;
+      border-radius: 50px;
+      font-family: var(--ff-body);
+      font-size: .85rem; font-weight: 600;
+      text-decoration: none;
+      border: none; cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold2));
+      color: #07070d;
+    }
+    .btn-gold:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px rgba(212,168,67,.4);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+
+    /* ── SECCIONES GENERALES ── */
+    .section { padding: 6rem 6%; }
+    .section-alt { background: var(--bg2); }
+    .sec-label {
+      font-size: .72rem; font-weight: 600;
+      letter-spacing: .2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: .8rem; display: block;
+    }
+    .sec-title {
+      font-family: var(--ff-head);
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      font-weight: 900; letter-spacing: -2px;
+      margin-bottom: 3.5rem;
+      line-height: 1.05;
+    }
+
+    /* ── PAGE HERO (subpáginas) ── */
+    .page-hero {
+      padding: calc(var(--nav-h) + 5rem) 6% 4rem;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .page-hero::after {
+      content: '';
+      position: absolute; top: -100px; right: -100px;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,168,67,.06), transparent 70%);
+      pointer-events: none;
+    }
+    .page-hero h1 {
+      font-family: var(--ff-head);
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 900; letter-spacing: -3px;
+      margin: .5rem 0 1rem;
+    }
+    .page-hero p { color: var(--muted); max-width: 500px; }
+
+    /* ── CARDS GRID ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.8rem;
+      max-width: 1300px; margin: 0 auto;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      transition: transform .3s, box-shadow .3s, border-color .3s;
+    }
+    .card:hover {
+      transform: translateY(-7px);
+      box-shadow: 0 25px 60px rgba(0,0,0,.55);
+      border-color: rgba(212,168,67,.25);
+    }
+    .card-thumb {
+      height: 175px;
+      display: flex; align-items: flex-end;
+      padding: 1.2rem;
+      position: relative;
+    }
+    .card-cat {
+      font-size: .65rem; font-weight: 600;
+      letter-spacing: .15em; text-transform: uppercase;
+      color: var(--gold); background: rgba(212,168,67,.1);
+      padding: .3rem .8rem; border-radius: 50px;
+      border: 1px solid rgba(212,168,67,.2);
+    }
+    .card-body { padding: 1.6rem; }
+    .card-body h3 {
+      font-family: var(--ff-head);
+      font-size: 1.2rem; line-height: 1.3;
+      margin: .5rem 0 .7rem;
+    }
+    .card-body p { color: var(--muted); font-size: .88rem; }
+    .card-link {
+      display: inline-flex; align-items: center; gap: .4rem;
+      margin-top: 1.2rem;
+      color: var(--gold); font-size: .82rem; font-weight: 600;
+      text-decoration: none;
+      transition: gap .2s;
+    }
+    .card-link:hover { gap: .8rem; }
+
+    /* ── BLOG ── */
+    .blog-content { max-width: 1300px; margin: 0 auto; padding: 4rem 6%; }
+    .filter-bar { display: flex; gap: .7rem; flex-wrap: wrap; margin-bottom: 3rem; }
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: .5rem 1.4rem;
+      border-radius: 50px;
+      font-family: var(--ff-body);
+      font-size: .78rem; font-weight: 600;
+      cursor: pointer; transition: all .2s;
+      letter-spacing: .05em;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #07070d;
+    }
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+    .blog-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      transition: transform .3s, border-color .3s;
+    }
+    .blog-card:hover { transform: translateY(-5px); border-color: rgba(212,168,67,.2); }
+    .blog-card.hidden { display: none; }
+    .blog-thumb { height: 155px; }
+    .blog-body { padding: 1.5rem; }
+    .blog-body h3 {
+      font-family: var(--ff-head);
+      font-size: 1.15rem; line-height: 1.3;
+      margin: .5rem 0 .7rem;
+    }
+    .blog-body p { color: var(--muted); font-size: .88rem; }
+    .blog-meta { display: flex; gap: 1.2rem; margin-top: 1rem; font-size: .75rem; color: var(--muted); }
+
+    /* ── SOBRE MÍ ── */
+    .about-content { max-width: 1200px; margin: 0 auto; padding: 4rem 6%; }
+    .about-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 5rem; align-items: start; margin-bottom: 5rem; }
+    .avatar-box {
+      aspect-ratio: 1;
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: var(--r);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 1rem; color: var(--muted); text-align: center; padding: 2rem;
+    }
+    .avatar-init {
+      font-family: var(--ff-head);
+      font-size: 4rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--gold), var(--gold2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .avatar-hint { font-size: .75rem; line-height: 1.4; }
+    .about-text h2 {
+      font-family: var(--ff-head);
+      font-size: 2.6rem; font-weight: 900;
+      letter-spacing: -2px; margin-bottom: 1.3rem;
+    }
+    .about-text h2 span { color: var(--gold); }
+    .about-text p { color: var(--muted); margin-bottom: 1rem; }
+    .skills { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.8rem; }
+    .skill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--gold2);
+      padding: .4rem 1.1rem;
+      border-radius: 50px;
+      font-size: .78rem; font-weight: 600;
+    }
+    .tl-title {
+      font-family: var(--ff-head);
+      font-size: 2rem; font-weight: 700;
+      letter-spacing: -1px; margin-bottom: 2.5rem;
+    }
+    .tl { display: flex; flex-direction: column; gap: 0; }
+    .tl-item {
+      display: flex; gap: 2rem;
+      padding: 0 0 2.5rem 1.5rem;
+      border-left: 1px solid var(--border);
+      position: relative;
+    }
+    .tl-item::before {
+      content: '';
+      width: 12px; height: 12px;
+      background: var(--gold);
+      border-radius: 50%;
+      position: absolute; left: -6.5px; top: 5px;
+      box-shadow: 0 0 0 4px rgba(212,168,67,.15);
+    }
+    .tl-year {
+      font-size: .72rem; color: var(--gold);
+      letter-spacing: .1em; text-transform: uppercase;
+      font-weight: 600; padding-top: .2rem; min-width: 45px;
+    }
+    .tl-text h4 { font-family: var(--ff-head); font-size: 1.1rem; margin-bottom: .3rem; }
+    .tl-text p { color: var(--muted); font-size: .88rem; }
+
+    /* ── CONTACTO ── */
+    .contact-content { max-width: 1100px; margin: 0 auto; padding: 4rem 6%; }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 5rem; align-items: start; }
+    .contact-info h2 { font-family: var(--ff-head); font-size: 2rem; font-weight: 700; letter-spacing: -1px; margin-bottom: 1rem; }
+    .contact-info > p { color: var(--muted); margin-bottom: 2.5rem; }
+    .contact-items { display: flex; flex-direction: column; gap: 1.8rem; }
+    .c-item { display: flex; gap: 1rem; align-items: flex-start; }
+    .c-icon {
+      width: 42px; height: 42px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    .c-item strong { display: block; font-size: .85rem; margin-bottom: .2rem; }
+    .c-item span { color: var(--muted); font-size: .85rem; }
+    .form { display: flex; flex-direction: column; gap: 1.2rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .field { display: flex; flex-direction: column; gap: .4rem; }
+    .field label { font-size: .75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    .field input, .field textarea {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .9rem 1.2rem;
+      color: var(--text);
+      font-family: var(--ff-body);
+      font-size: .92rem;
+      transition: border-color .2s, box-shadow .2s;
+      resize: vertical;
+    }
+    .field input:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212,168,67,.1);
+    }
+    .form-msg {
+      padding: 1rem 1.4rem;
+      border-radius: 10px;
+      font-size: .88rem;
+      display: none;
+    }
+    .form-msg.ok  { background: rgba(52,211,153,.08); color: #6ee7b7; border: 1px solid rgba(52,211,153,.2); }
+    .form-msg.err { background: rgba(239,68,68,.08);  color: #fca5a5; border: 1px solid rgba(239,68,68,.2); }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2.5rem 6%;
+      color: var(--muted);
+      font-size: .8rem;
+      border-top: 1px solid var(--border);
+    }
+    footer strong { color: var(--gold); }
+
+    /* ── ANIMACIONES ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.04); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; min-height: auto; padding-top: calc(var(--nav-h) + 4rem); }
+      .hero-visual { display: none; }
+      .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .contact-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 650px) {
+      .nav-links { display: none; flex-direction: column; position: fixed; top: var(--nav-h); left: 0; right: 0; background: var(--bg); padding: 2rem 6%; border-bottom: 1px solid var(--border); gap: 1.5rem; }
+      .nav-links.open { display: flex; }
+      .burger { display: block; }
+      .hero-stats { gap: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curR"></div>
+
+<!-- NAVBAR -->
+<nav id="nav">
+  <div class="logo">MB<em>.</em></div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#" data-page="home" class="active">Inicio</a></li>
+    <li><a href="#" data-page="blog">Blog</a></li>
+    <li><a href="#" data-page="about">Sobre Mí</a></li>
+    <li><a href="#" data-page="contact">Contacto</a></li>
+  </ul>
+  <button class="burger" id="burger">&#9776;</button>
+</nav>
+
+<!-- ══════════════════════════════════
+     PÁGINA: INICIO
+══════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <section class="hero">
+    <div class="hero-left">
+      <p class="hero-eyebrow">Blog Profesional · 2026</p>
+      <h1>
+        Hola, soy<br/>
+        <span class="name">Oscar Aruvito Tallacagua</span>
+      </h1>
+      <p class="hero-desc">
+        Desarrollador Web y estudiante de Informática. Comparto lo que aprendo sobre
+        tecnología, programación y diseño en la web.
+      </p>
+      <div class="hero-btns">
+        <button class="btn btn-gold" data-page="blog">Ver el Blog</button>
+        <button class="btn btn-outline" data-page="about">Conocer más ↓</button>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">6+</div>
+          <div class="stat-lbl">Artículos</div>
+        </div>
+        <div>
+          <div class="stat-num">3</div>
+          <div class="stat-lbl">Categorías</div>
+        </div>
+        <div>
+          <div class="stat-num">∞</div>
+          <div class="stat-lbl">Aprendizaje</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="orb">
+        <div class="orb-text">Código<br/>con propósito</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div style="max-width:1300px;margin:0 auto">
+      <span class="sec-label">— Artículos recientes</span>
+      <h2 class="sec-title">Lo más reciente</h2>
+      <div class="cards-grid">
+        <article class="card">
+          <div class="card-thumb" style="background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);">
+            <span class="card-cat">Tecnología</span>
+          </div>
+          <div class="card-body">
+            <h3>Desplegando mi primer sitio en Vercel</h3>
+            <p>Cómo subí mi blog desde cero usando GitHub Desktop y Vercel sin gastar un centavo en hosting.</p>
+            <a href="#" class="card-link" data-page="blog">Leer más →</a>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-thumb" style="background:linear-gradient(135deg,#0f3460,#533483,#6c3483);">
+            <span class="card-cat">Programación</span>
+          </div>
+          <div class="card-body">
+            <h3>TypeScript: por qué deberías aprenderlo ya</h3>
+            <p>Las ventajas del tipado estático y cómo mejora la calidad de tus proyectos desde el primer día.</p>
+            <a href="#" class="card-link" data-page="blog">Leer más →</a>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-thumb" style="background:linear-gradient(135deg,#1b4332,#2d6a4f,#081c15);">
+            <span class="card-cat">Diseño Web</span>
+          </div>
+          <div class="card-body">
+            <h3>CSS Grid vs Flexbox: cuándo usar cada uno</h3>
+            <p>Guía práctica para elegir el sistema de layout correcto según el caso de uso.</p>
+            <a href="#" class="card-link" data-page="blog">Leer más →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 Mi Blog Profesional · Hecho con ♥ y desplegado en <strong>Vercel</strong></p>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     PÁGINA: BLOG
+══════════════════════════════════ -->
+<div class="page" id="page-blog">
+
+  <div class="page-hero">
+    <span class="sec-label">— Publicaciones</span>
+    <h1>El Blog</h1>
+    <p>Ideas, tutoriales y reflexiones sobre tecnología y desarrollo web moderno.</p>
+  </div>
+
+  <div class="blog-content">
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="todos">Todos</button>
+      <button class="filter-btn" data-filter="tecnologia">Tecnología</button>
+      <button class="filter-btn" data-filter="programacion">Programación</button>
+      <button class="filter-btn" data-filter="diseno">Diseño Web</button>
+    </div>
+    <div class="blog-grid">
+      <article class="blog-card" data-cat="tecnologia">
+        <div class="blog-thumb" style="background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);"></div>
+        <div class="blog-body">
+          <span class="card-cat">Tecnología</span>
+          <h3>Desplegando mi primer sitio en Vercel</h3>
+          <p>Cómo subí mi blog desde cero usando GitHub Desktop y Vercel sin gastar un centavo.</p>
+          <div class="blog-meta"><span>📅 Mayo 2026</span><span>⏱ 5 min</span></div>
+        </div>
+      </article>
+      <article class="blog-card" data-cat="programacion">
+        <div class="blog-thumb" style="background:linear-gradient(135deg,#0f3460,#533483,#6c3483);"></div>
+        <div class="blog-body">
+          <span class="card-cat">Programación</span>
+          <h3>TypeScript: por qué deberías aprenderlo ya</h3>
+          <p>Las ventajas del tipado estático y cómo mejoran la calidad de tus proyectos.</p>
+          <div class="blog-meta"><span>📅 Abril 2026</span><span>⏱ 7 min</span></div>
+        </div>
+      </article>
+      <article class="blog-card" data-cat="diseno">
+        <div class="blog-thumb" style="background:linear-gradient(135deg,#1b4332,#2d6a4f,#081c15);"></div>
+        <div class="blog-body">
+          <span class="card-cat">Diseño Web</span>
+          <h3>CSS Grid vs Flexbox: cuándo usar cada uno</h3>
+          <p>Guía práctica para elegir el sistema de layout correcto según la situación.</p>
+          <div class="blog-meta"><span>📅 Marzo 2026</span><span>⏱ 6 min</span></div>
+        </div>
+      </article>
+      <article class="blog-card" data-cat="programacion">
+        <div class="blog-thumb" style="background:linear-gradient(135deg,#3d0c11,#6b1a1a,#7b2d00);"></div>
+        <div class="blog-body">
+          <span class="card-cat">Programación</span>
+          <h3>Git desde cero: guía para principiantes</h3>
+          <p>Los comandos esenciales de Git para controlar versiones como un profesional.</p>
+          <div class="blog-meta"><span>📅 Febrero 2026</span><span>⏱ 8 min</span></div>
+        </div>
+      </article>
+      <article class="blog-card" data-cat="tecnologia">
+        <div class="blog-thumb" style="background:linear-gradient(135deg,#0d2137,#1a4a6b,#0a3d62);"></div>
+        <div class="blog-body">
+          <span class="card-cat">Tecnología</span>
+          <h3>¿Qué son los DNS y cómo funcionan?</h3>
+          <p>La guía que me hubiera gustado tener al conectar mi dominio a Vercel.</p>
+          <div class="blog-meta"><span>📅 Enero 2026</span><span>⏱ 5 min</span></div>
+        </div>
+      </article>
+      <article class="blog-card" data-cat="diseno">
+        <div class="blog-thumb" style="background:linear-gradient(135deg,#2d1b69,#553c9a,#11998e);"></div>
+        <div class="blog-body">
+          <span class="card-cat">Diseño Web</span>
+          <h3>Tipografías que elevan tu diseño web</h3>
+          <p>Cómo elegir y combinar fuentes para un sitio web memorable y profesional.</p>
+          <div class="blog-meta"><span>📅 Dic 2025</span><span>⏱ 4 min</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 Mi Blog Profesional · Hecho con ♥ y desplegado en <strong>Vercel</strong></p>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     PÁGINA: SOBRE MÍ
+══════════════════════════════════ -->
+<div class="page" id="page-about">
+
+  <div class="page-hero">
+    <span class="sec-label">— Quién soy</span>
+    <h1>Sobre Mí</h1>
+    <p>Conoce mi historia, mis habilidades y el camino recorrido hasta aquí.</p>
+  </div>
+
+  <div class="about-content">
+    <div class="about-grid">
+      <div class="avatar-box">
+        <div class="avatar-init">OAT</div>
+        <p class="avatar-hint">Reemplaza con tu foto<br/><code>img/avatar.jpg</code></p>
+      </div>
+      <div class="about-text">
+        <h2>Hola, soy <span>Oscar Aruvito Tallacagua</span></h2>
+        <p>Soy estudiante de Informática apasionado por el desarrollo web y la creación de experiencias digitales. Actualmente aprendiendo TypeScript, Next.js y el ecosistema moderno del desarrollo frontend.</p>
+        <p>Este blog es mi espacio para compartir lo que aprendo en clase, mis proyectos personales y mis reflexiones sobre el mundo de la tecnología.</p>
+        <p>Mi objetivo es convertirme en un desarrollador full-stack y contribuir a proyectos que tengan impacto real.</p>
+        <div class="skills">
+          <span class="skill">HTML5</span>
+          <span class="skill">CSS3</span>
+          <span class="skill">JavaScript</span>
+          <span class="skill">TypeScript</span>
+          <span class="skill">GitHub</span>
+          <span class="skill">Vercel</span>
+          <span class="skill">VS Code</span>
+        </div>
+        <button class="btn btn-gold" data-page="contact" style="margin-top:2rem;">Contáctame</button>
+      </div>
+    </div>
+
+    <h3 class="tl-title">Mi camino</h3>
+    <div class="tl">
+      <div class="tl-item">
+        <div class="tl-year">2026</div>
+        <div class="tl-text">
+          <h4>Primer despliegue en Vercel</h4>
+          <p>Publiqué mi blog profesional usando GitHub Desktop y Vercel bajo el dominio mafinf.social.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">2025</div>
+        <div class="tl-text">
+          <h4>Inicio en Informática</h4>
+          <p>Comencé mis estudios formales de programación y desarrollo web. Primeros pasos con TypeScript.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">2024</div>
+        <div class="tl-text">
+          <h4>Primeros pasos en código</h4>
+          <p>Creé mis primeras páginas web con HTML y CSS. La pasión por la programación comenzó aquí.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 Mi Blog Profesional · Hecho con ♥ y desplegado en <strong>Vercel</strong></p>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     PÁGINA: CONTACTO
+══════════════════════════════════ -->
+<div class="page" id="page-contact">
+
+  <div class="page-hero">
+    <span class="sec-label">— Escríbeme</span>
+    <h1>Contacto</h1>
+    <p>¿Tienes un proyecto, idea o simplemente quieres saludar? ¡Escríbeme!</p>
+  </div>
+
+  <div class="contact-content">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <h2>Hablemos</h2>
+        <p>Puedes encontrarme en estas plataformas o escribirme directamente desde el formulario.</p>
+        <div class="contact-items">
+          <div class="c-item">
+            <div class="c-icon">📧</div>
+            <div>
+              <strong>Email</strong>
+              <span>tunombre@example.com</span>
+            </div>
+          </div>
+          <div class="c-item">
+            <div class="c-icon">💼</div>
+            <div>
+              <strong>GitHub</strong>
+              <span>github.com/tu-usuario</span>
+            </div>
+          </div>
+          <div class="c-item">
+            <div class="c-icon">🌐</div>
+            <div>
+              <strong>Blog</strong>
+              <span>mafinf.social</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form" id="contactForm">
+        <div class="form-row">
+          <div class="field">
+            <label>Nombre *</label>
+            <input type="text" id="f-nombre" placeholder="Tu nombre" />
+          </div>
+          <div class="field">
+            <label>Email *</label>
+            <input type="email" id="f-email" placeholder="tu@email.com" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Asunto</label>
+          <input type="text" id="f-asunto" placeholder="¿De qué quieres hablar?" />
+        </div>
+        <div class="field">
+          <label>Mensaje *</label>
+          <textarea id="f-msg" rows="5" placeholder="Escribe tu mensaje..."></textarea>
+        </div>
+        <button class="btn btn-gold" id="sendBtn" style="align-self:flex-start;padding:.9rem 2.5rem;">
+          Enviar mensaje ✦
+        </button>
+        <div class="form-msg" id="fMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 Mi Blog Profesional · Hecho con ♥ y desplegado en <strong>Vercel</strong></p>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════ -->
+<script>
+  /* ── Cursor ── */
+  const cur = document.getElementById('cur');
+  const curR = document.getElementById('curR');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function loop() {
+    rx += (mx - rx) * .18;
+    ry += (my - ry) * .18;
+    cur.style.left  = mx + 'px';
+    cur.style.top   = my + 'px';
+    curR.style.left = rx + 'px';
+    curR.style.top  = ry + 'px';
+    requestAnimationFrame(loop);
+  })();
+  document.querySelectorAll('a, button, .card, .blog-card').forEach(el => {
+    el.addEventListener('mouseenter', () => { cur.style.transform = 'translate(-50%,-50%) scale(2.5)'; curR.style.transform = 'translate(-50%,-50%) scale(1.4)'; });
+    el.addEventListener('mouseleave', () => { cur.style.transform = 'translate(-50%,-50%) scale(1)'; curR.style.transform = 'translate(-50%,-50%) scale(1)'; });
+  });
+
+  /* ── Navbar scroll ── */
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => nav.classList.toggle('up', scrollY > 20));
+
+  /* ── Hamburger ── */
+  const burger = document.getElementById('burger');
+  const navLinks = document.getElementById('navLinks');
+  burger.addEventListener('click', () => navLinks.classList.toggle('open'));
+
+  /* ── Navegación SPA ── */
+  function goTo(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.classList.toggle('active', a.dataset.page === pageId);
+    });
+    const target = document.getElementById('page-' + pageId);
+    if (target) {
+      target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    navLinks.classList.remove('open');
+    // Re-disparar animaciones
+    target.querySelectorAll('.card, .blog-card, .tl-item').forEach((el, i) => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      setTimeout(() => {
+        el.style.transition = 'opacity .45s ease, transform .45s ease';
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+      }, i * 80);
+    });
+  }
+
+  // Links de navegación
+  document.querySelectorAll('[data-page]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      goTo(el.dataset.page);
+    });
+  });
+
+  /* ── Filtro blog ── */
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      document.querySelectorAll('.blog-card').forEach(c => {
+        c.classList.toggle('hidden', f !== 'todos' && c.dataset.cat !== f);
+      });
+    });
+  });
+
+  /* ── Formulario contacto ── */
+  document.getElementById('sendBtn').addEventListener('click', () => {
+    const nombre = document.getElementById('f-nombre').value.trim();
+    const email  = document.getElementById('f-email').value.trim();
+    const msg    = document.getElementById('f-msg').value.trim();
+    const fMsg   = document.getElementById('fMsg');
+    const btn    = document.getElementById('sendBtn');
+
+    if (!nombre || !email || !msg) {
+      fMsg.className = 'form-msg err';
+      fMsg.textContent = '⚠ Completa los campos obligatorios (*)';
+      fMsg.style.display = 'block';
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      fMsg.className = 'form-msg err';
+      fMsg.textContent = '⚠ Ingresa un email válido';
+      fMsg.style.display = 'block';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Enviando...';
+    setTimeout(() => {
+      fMsg.className = 'form-msg ok';
+      fMsg.textContent = '✓ ¡Mensaje enviado! Me pondré en contacto pronto.';
+      fMsg.style.display = 'block';
+      btn.textContent = 'Enviado ✓';
+      ['f-nombre','f-email','f-asunto','f-msg'].forEach(id => document.getElementById(id).value = '');
+    }, 1200);
+  });
+
+  console.log('✦ mi-blog.html · un solo archivo · listo para Vercel');
+</script>
+</body>
+</html>
